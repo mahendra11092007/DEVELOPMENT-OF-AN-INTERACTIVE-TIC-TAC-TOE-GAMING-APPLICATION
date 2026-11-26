@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe Studio | MVC v2.6 Gaming Application</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --cell: #334155;
+      --cell-hover: #475569;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --x-color: #38bdf8;
+      --o-color: #fb7185;
+      --win-color: #34d399;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 1.25rem;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      padding: 1.5rem;
+      border-radius: 1.5rem;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    .app-header {
+      margin-bottom: 1rem;
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .brand-title h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .utility-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .icon-btn {
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+      padding: 0.3rem 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      background: var(--cell);
+    }
+
+    .icon-btn.active {
+      color: var(--win-color);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .mode-selector {
+      display: flex;
+      width: 100%;
+      gap: 0.25rem;
+      background: #0f172a;
+      padding: 0.25rem;
+      border-radius: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .mode-btn {
+      flex: 1;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 0.45rem 0.5rem;
+      border-radius: 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn:hover:not(.active) {
+      color: var(--text);
+    }
+
+    .mode-btn.active {
+      background: var(--cell);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .status-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 0.7rem 0.9rem;
+      border-radius: 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .status-banner.win-state {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--win-color);
+    }
+
+    .status-banner.draw-state {
+      border-color: rgba(148, 163, 184, 0.4);
+      background: rgba(148, 163, 184, 0.1);
+    }
+
+    .status-banner.warn-state {
+      border-color: rgba(244, 63, 94, 0.65);
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+    }
+
+    .move-badge {
+      background: var(--panel);
+      color: var(--muted);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .score-box {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 0.65rem 0.5rem;
+      border-radius: 0.75rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      border: 2px solid transparent;
+      transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .score-box span {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .score-box strong {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    #cardX strong {
+      color: var(--x-color);
+    }
+
+    #cardO strong {
+      color: var(--o-color);
+    }
+
+    .score-box.active-turn-x {
+      border-color: var(--x-color);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .score-box.active-turn-o {
+      border-color: var(--o-color);
+      background: rgba(251, 113, 133, 0.08);
+    }
+
+    .board-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      margin-bottom: 1.25rem;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 0.75rem;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cell {
+      position: relative;
+      background: var(--cell);
+      border: 2px solid transparent;
+      border-radius: 1rem;
+      font-size: 2.5rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.25s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .cell:hover:not(.occupied):not(.game-over):not(.ai-locked) {
+      background: var(--cell-hover);
+      transform: translateY(-2px);
+    }
+
+    .cell:hover:not(.occupied):not(.game-over):not(.ai-locked)::after {
+      content: attr(data-preview);
+      opacity: 0.22;
+      font-size: 2.4rem;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .cell[data-preview="X"]:hover:not(.occupied):not(.game-over):not(.ai-locked)::after {
+      color: var(--x-color);
+    }
+
+    .cell[data-preview="O"]:hover:not(.occupied):not(.game-over):not(.ai-locked)::after {
+      color: var(--o-color);
+    }
+
+    .cell.x {
+      color: var(--x-color);
+    }
+
+    .cell.o {
+      color: var(--o-color);
+    }
+
+    .cell.win {
+      border-color: var(--win-color);
+      background: rgba(52, 211, 153, 0.18);
+      transform: scale(1.02);
+    }
+
+    .cell.dimmed {
+      opacity: 0.42;
+    }
+
+    .cell.game-over {
+      cursor: default;
+    }
+
+    @keyframes tokenPop {
+      0% { transform: scale(0.55); opacity: 0.2; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .token-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      animation: tokenPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes invalidShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .cell.invalid-shake {
+      animation: invalidShake 0.32s ease-in-out;
+      border-color: #f43f5e;
+    }
+
+    .victory-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .victory-line {
+      stroke: var(--win-color);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 450;
+      stroke-dashoffset: 450;
+      transition: stroke-dashoffset 0.5s ease-out;
+      filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.6));
+    }
+
+    .victory-line.animate {
+      stroke-dashoffset: 0;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      flex: 1;
+      padding: 0.78rem 0.65rem;
+      border: none;
+      border-radius: 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--x-color);
+      color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--cell);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--cell-hover);
+      transform: translateY(-1px);
+    }
+
+    .telemetry-panel {
+      margin-top: 1rem;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      display: none;
+    }
+
+    .telemetry-panel.visible {
+      display: block;
+    }
+
+    .telemetry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--win-color);
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem 0.65rem;
+    }
+
+    .telemetry-item span {
+      color: var(--muted);
+    }
+
+    .telemetry-board {
+      margin-top: 0.45rem;
+      padding-top: 0.4rem;
+      border-top: 1px dashed var(--border-subtle);
+      word-break: break-all;
+      color: #93c5fd;
+    }
+
+    @media (max-width: 380px) {
+      .app-shell {
+        padding: 1.1rem;
+      }
+      .cell {
+        font-size: 2rem;
+      }
+      .controls {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="brand-row">
+        <div class="brand-title">
+          <h1>Tic-Tac-Toe Studio</h1>
+        </div>
+        <div class="utility-controls">
+          <button id="btnSoundToggle" type="button" class="icon-btn active" aria-pressed="true" title="Toggle Web Audio Synthesizer">SFX: ON</button>
+          <button id="btnTelemetryToggle" type="button" class="icon-btn" aria-pressed="false" title="Toggle Live MVC Telemetry">MVC</button>
+        </div>
+      </div>
+
+      <div class="mode-selector" role="group" aria-label="Engine Mode">
+        <button type="button" data-mode="pvp" class="mode-btn active">2P Local</button>
+        <button type="button" data-mode="ai-casual" class="mode-btn">Casual AI</button>
+        <button type="button" data-mode="ai-minimax" class="mode-btn">Minimax AI</button>
+      </div>
+
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+        <span id="statusText">Player X's Turn — Select an empty cell</span>
+        <span id="moveCounter" class="move-badge">Move 0/9</span>
+      </div>
+    </header>
+
+    <!-- Persistent Session Scoreboard (Milestone 1 Spec) -->
+    <section class="scoreboard" aria-label="Session Scoreboard">
+      <div id="cardX" class="score-box active-turn-x">
+        <span>Player 1 (X)</span>
+        <strong id="scoreX">0</strong>
+      </div>
+      <div class="score-box">
+        <span>Draws</span>
+        <strong id="scoreDraw">0</strong>
+      </div>
+      <div id="cardO" class="score-box">
+        <span id="labelO">Player 2 (O)</span>
+        <strong id="scoreO">0</strong>
+      </div>
+    </section>
+
+    <!-- 3x3 Interactive Game Board + SVG Victory Line Overlay -->
+    <section class="board-container">
+      <svg id="victorySvg" class="victory-svg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
+        <line id="victoryLine" class="victory-line" x1="0" y1="0" x2="0" y2="0" />
+      </svg>
+      <div id="boardGrid" class="board-grid" role="grid" aria-label="Tic Tac Toe 3x3 Grid"></div>
+    </section>
+
+    <footer class="controls">
+      <button id="btnNewRound" type="button" class="btn-primary">New Round (Reset Board)</button>
+      <button id="btnResetScores" type="button" class="btn-secondary">Reset Session Scores</button>
+    </footer>
+
+    <!-- Live MVC Telemetry Inspector (Milestone 3 & 4 Diagnostics) -->
+    <aside id="telemetryPanel" class="telemetry-panel" aria-label="Live MVC Telemetry">
+      <div class="telemetry-header">
+        <span>MVC v2.6 Telemetry</span>
+        <span id="telemetryLatency">0.08 ms | O(1) 8-Vec</span>
+      </div>
+      <div class="telemetry-grid">
+        <div class="telemetry-item"><span>player:</span> <strong id="telPlayer">'X'</strong></div>
+        <div class="telemetry-item"><span>status:</span> <strong id="telStatus">'active'</strong></div>
+        <div class="telemetry-item"><span>lock:</span> <strong id="telLock">FALSE</strong></div>
+        <div class="telemetry-item"><span>vector:</span> <strong id="telVector">null</strong></div>
+      </div>
+      <div class="telemetry-board" id="telBoard">board: [null, null, null, null, null, null, null, null, null]</div>
+    </aside>
+  </main>
+
+  <script>
+    // ============================================================================
+    // 0. AUDIO SYNTHESIZER: Zero-Dependency Web Audio API Feedback (Milestone 3)
+    // ============================================================================
+    class SoundSynthesizer {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      ensureContext() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      playTone(freq, type, duration, gainPeak = 0.08, delay = 0) {
+        if (!this.enabled) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      playMove(player) {
+        if (player === 'X') {
+          this.playTone(520, 'triangle', 0.11, 0.09);
+        } else {
+          this.playTone(390, 'sine', 0.12, 0.09);
+        }
+      }
+
+      playInvalid() {
+        this.playTone(155, 'sawtooth', 0.14, 0.07);
+        this.playTone(130, 'sawtooth', 0.16, 0.06, 0.08);
+      }
+
+      playWin() {
+        this.playTone(523.25, 'triangle', 0.16, 0.09, 0);
+        this.playTone(659.25, 'triangle', 0.16, 0.09, 0.1);
+        this.playTone(783.99, 'triangle', 0.28, 0.11, 0.2);
+      }
+
+      playDraw() {
+        this.playTone(330, 'sine', 0.18, 0.08, 0);
+        this.playTone(293.66, 'sine', 0.24, 0.08, 0.14);
+      }
+
+      playReset() {
+        this.playTone(440, 'sine', 0.09, 0.06);
+      }
+    }
+
+    // ============================================================================
+    // 1. MODEL: Single Source of Truth & Immutable State Issuer (Milestone 1-5)
+    // ============================================================================
+    class GameModel {
+      constructor() {
+        this.boardState = Array(9).fill(null);
+        this.currentPlayer = 'X';
+        this.gameStatus = 'active'; // 'active' | 'won' | 'draw'
+        this.scores = { player1: 0, player2: 0, draws: 0 };
+        this.winningCombo = null;
+        this.winningVectorIndex = null;
+        this.moveCount = 0;
+        this.gameMode = 'pvp'; // 'pvp' | 'ai-casual' | 'ai-minimax'
+        this.lastLatencyMs = 0.08;
+        this.listeners = [];
+      }
+
+      subscribe(listenerFn) {
+        this.listeners.push(listenerFn);
+      }
+
+      getImmutableState() {
+        return Object.freeze({
+          boardState: Object.freeze([...this.boardState]),
+          currentPlayer: this.currentPlayer,
+          gameStatus: this.gameStatus,
+          scores: Object.freeze({ ...this.scores }),
+          winningCombo: this.winningCombo ? Object.freeze([...this.winningCombo]) : null,
+          winningVectorIndex: this.winningVectorIndex,
+          moveCount: this.moveCount,
+          gameMode: this.gameMode,
+          lastLatencyMs: this.lastLatencyMs
+        });
+      }
+
+      notify() {
+        const payload = this.getImmutableState();
+        this.listeners.forEach(fn => fn(payload));
+      }
+
+      resetBoard() {
+        this.boardState = Array(9).fill(null);
+        this.currentPlayer = 'X';
+        this.gameStatus = 'active';
+        this.winningCombo = null;
+        this.winningVectorIndex = null;
+        this.moveCount = 0;
+      }
+    }
+
+    // ============================================================================
+    // 2. VIEW: Declarative DOM Renderer & Visual Feedback Engine (Milestone 1-5)
+    // ============================================================================
+    class GameView {
+      constructor() {
+        this.boardEl = document.getElementById('boardGrid');
+        this.statusBanner = document.getElementById('statusBanner');
+        this.statusText = document.getElementById('statusText');
+        this.moveCounter = document.getElementById('moveCounter');
+
+        this.cardX = document.getElementById('cardX');
+        this.cardO = document.getElementById('cardO');
+        this.labelO = document.getElementById('labelO');
+        this.scoreX = document.getElementById('scoreX');
+        this.scoreO = document.getElementById('scoreO');
+        this.scoreDraw = document.getElementById('scoreDraw');
+
+        this.victoryLine = document.getElementById('victoryLine');
+        this.btnNewRound = document.getElementById('btnNewRound');
+        this.btnResetScores = document.getElementById('btnResetScores');
+        this.modeButtons = document.querySelectorAll('.mode-btn');
+
+        this.btnSoundToggle = document.getElementById('btnSoundToggle');
+        this.btnTelemetryToggle = document.getElementById('btnTelemetryToggle');
+        this.telemetryPanel = document.getElementById('telemetryPanel');
+        this.telemetryLatency = document.getElementById('telemetryLatency');
+        this.telPlayer = document.getElementById('telPlayer');
+        this.telStatus = document.getElementById('telStatus');
+        this.telLock = document.getElementById('telLock');
+        this.telVector = document.getElementById('telVector');
+        this.telBoard = document.getElementById('telBoard');
+
+        this.warningTimer = null;
+        this.VECTOR_COORDS = [
+          { x1: 20, y1: 50, x2: 280, y2: 50 },   // Row 0 [0,1,2]
+          { x1: 20, y1: 150, x2: 280, y2: 150 }, // Row 1 [3,4,5]
+          { x1: 20, y1: 250, x2: 280, y2: 250 }, // Row 2 [6,7,8]
+          { x1: 50, y1: 20, x2: 50, y2: 280 },   // Col 0 [0,3,6]
+          { x1: 150, y1: 20, x2: 150, y2: 280 }, // Col 1 [1,4,7]
+          { x1: 250, y1: 20, x2: 250, y2: 280 }, // Col 2 [2,5,8]
+          { x1: 25, y1: 25, x2: 275, y2: 275 },   // Diag 0 [0,4,8]
+          { x1: 275, y1: 25, x2: 25, y2: 275 }    // Diag 1 [2,4,6]
+        ];
+
+        this.initGrid();
+      }
+
+      initGrid() {
+        this.boardEl.innerHTML = '';
+        for (let i = 0; i < 9; i++) {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'cell';
+          cell.dataset.index = String(i);
+          cell.setAttribute('role', 'gridcell');
+          cell.setAttribute('aria-label', `Cell ${i + 1}, empty`);
+          this.boardEl.appendChild(cell);
+        }
+      }
+
+      render(state, isProcessing = false) {
+        // Update player labels based on active engine mode
+        if (state.gameMode === 'pvp') {
+          this.labelO.textContent = 'Player 2 (O)';
+        } else if (state.gameMode === 'ai-casual') {
+          this.labelO.textContent = 'Casual AI (O)';
+        } else {
+          this.labelO.textContent = 'Minimax AI (O)';
+        }
+
+        // Update persistent session scoreboard
+        this.scoreX.textContent = state.scores.player1;
+        this.scoreO.textContent = state.scores.player2;
+        this.scoreDraw.textContent = state.scores.draws;
+        this.moveCounter.textContent = `Move ${state.moveCount}/9`;
+
+        // Update active turn highlight cards
+        this.cardX.classList.remove('active-turn-x');
+        this.cardO.classList.remove('active-turn-o');
+        if (state.gameStatus === 'active') {
+          if (state.currentPlayer === 'X') {
+            this.cardX.classList.add('active-turn-x');
+          } else {
+            this.cardO.classList.add('active-turn-o');
+          }
+        }
+
+        // Update status banner
+        clearTimeout(this.warningTimer);
+        this.statusBanner.classList.remove('win-state', 'draw-state', 'warn-state');
+
+        const isAiTurn = state.gameStatus === 'active' && state.gameMode !== 'pvp' && state.currentPlayer === 'O';
+
+        if (state.gameStatus === 'won') {
+          this.statusBanner.classList.add('win-state');
+          const winnerName =
+            state.currentPlayer === 'X'
+              ? 'Player 1 (X)'
+              : state.gameMode === 'pvp'
+                ? 'Player 2 (O)'
+                : state.gameMode === 'ai-casual'
+                  ? 'Casual AI (O)'
+                  : 'Minimax AI (O)';
+          this.statusText.textContent = `Victory! ${winnerName} Wins!`;
+        } else if (state.gameStatus === 'draw') {
+          this.statusBanner.classList.add('draw-state');
+          this.statusText.textContent = 'Stalemate! Round Ended in a Draw';
+        } else if (isAiTurn) {
+          this.statusText.textContent = `${state.gameMode === 'ai-minimax' ? 'Minimax AI' : 'Casual AI'} (O) is thinking...`;
+        } else {
+          this.statusText.textContent = `Player ${state.currentPlayer}'s Turn — Select an empty cell`;
+        }
+
+        // Render 3x3 grid cells
+        const cells = this.boardEl.querySelectorAll('.cell');
+        const winningSet = new Set(state.winningCombo || []);
+
+        cells.forEach((cell, idx) => {
+          const val = state.boardState[idx];
+          const prevVal = cell.dataset.value || '';
+
+          cell.className = 'cell';
+          cell.dataset.preview = state.gameStatus === 'active' && !isAiTurn ? state.currentPlayer : '';
+
+          if (val) {
+            cell.classList.add('occupied', val.toLowerCase());
+            cell.setAttribute('aria-label', `Cell ${idx + 1}, occupied by ${val}`);
+            if (prevVal !== val) {
+              cell.innerHTML = `<span class="token-mark">${val}</span>`;
+              cell.dataset.value = val;
+            }
+          } else {
+            cell.innerHTML = '';
+            cell.dataset.value = '';
+            cell.setAttribute('aria-label', `Cell ${idx + 1}, empty`);
+          }
+
+          if (isAiTurn) {
+            cell.classList.add('ai-locked');
+          }
+
+          if (state.gameStatus !== 'active') {
+            cell.classList.add('game-over');
+          }
+
+          if (state.gameStatus === 'won') {
+            if (winningSet.has(idx)) {
+              cell.classList.add('win');
+            } else {
+              cell.classList.add('dimmed');
+            }
+          }
+        });
+
+        // Render SVG victory strike-through overlay
+        if (state.gameStatus === 'won' && state.winningVectorIndex !== null) {
+          const coords = this.VECTOR_COORDS[state.winningVectorIndex];
+          this.victoryLine.setAttribute('x1', coords.x1);
+          this.victoryLine.setAttribute('y1', coords.y1);
+          this.victoryLine.setAttribute('x2', coords.x2);
+          this.victoryLine.setAttribute('y2', coords.y2);
+          requestAnimationFrame(() => {
+            this.victoryLine.classList.add('animate');
+          });
+        } else {
+          this.victoryLine.classList.remove('animate');
+        }
+
+        // Update live MVC Telemetry Inspector
+        this.updateTelemetry(state, isProcessing);
+      }
+
+      triggerInvalidWarning(index, currentPlayer) {
+        const cell = this.boardEl.querySelector(`.cell[data-index="${index}"]`);
+        if (cell) {
+          cell.classList.remove('invalid-shake');
+          void cell.offsetWidth; // Force reflow for repeatable shake
+          cell.classList.add('invalid-shake');
+        }
+
+        const previousText = this.statusText.textContent;
+        this.statusBanner.classList.add('warn-state');
+        this.statusText.textContent = `Cell [${index + 1}] occupied! Still Player ${currentPlayer}'s turn.`;
+
+        clearTimeout(this.warningTimer);
+        this.warningTimer = setTimeout(() => {
+          this.statusBanner.classList.remove('warn-state');
+          if (this.statusText.textContent.includes('occupied!')) {
+            this.statusText.textContent = previousText;
+          }
+        }, 1200);
+      }
+
+      updateTelemetry(state, isProcessing) {
+        this.telemetryLatency.textContent = `${state.lastLatencyMs.toFixed(2)} ms | O(1) 8-Vec`;
+        this.telPlayer.textContent = `'${state.currentPlayer}'`;
+        this.telStatus.textContent = `'${state.gameStatus}'`;
+        this.telLock.textContent = isProcessing ? 'TRUE' : 'FALSE';
+        this.telVector.textContent = state.winningCombo ? `[${state.winningCombo.join(',')}]` : 'null';
+        const formattedBoard = state.boardState.map(v => (v ? `"${v}"` : 'null')).join(', ');
+        this.telBoard.textContent = `board: [${formattedBoard}]`;
+      }
+    }
+
+    // ============================================================================
+    // 3. CONTROLLER: Rules Engine, Atomic Lock & Minimax AI (Milestone 1-5)
+    // ============================================================================
+    class GameController {
+      constructor(model, view, sound) {
+        this.model = model;
+        this.view = view;
+        this.sound = sound;
+        this.isProcessing = false; // Atomic lock preventing multi-click race conditions
+        this.aiTimer = null;
+
+        this.WIN_VECTORS = [
+          [0, 1, 2], [3, 4, 5], [6, 7, 8], // 3 Horizontal Rows
+          [0, 3, 6], [1, 4, 7], [2, 5, 8], // 3 Vertical Columns
+          [0, 4, 8], [2, 4, 6]             // 2 Crossing Diagonals
+        ];
+
+        this.model.subscribe(state => this.view.render(state, this.isProcessing));
+        this.bindEvents();
+        this.model.notify();
+      }
+
+      bindEvents() {
+        // Single-listener DOM event delegation (Milestone 4 optimization)
+        this.view.boardEl.addEventListener('click', e => {
+          const cell = e.target.closest('.cell');
+          if (cell) {
+            this.handleMove(Number(cell.dataset.index), false);
+          }
+        });
+
+        this.view.btnNewRound.addEventListener('click', () => {
+          clearTimeout(this.aiTimer);
+          this.isProcessing = false;
+          this.model.resetBoard();
+          this.sound.playReset();
+          this.model.notify();
+        });
+
+        this.view.btnResetScores.addEventListener('click', () => {
+          clearTimeout(this.aiTimer);
+          this.isProcessing = false;
+          this.model.scores = { player1: 0, player2: 0, draws: 0 };
+          this.model.resetBoard();
+          this.sound.playReset();
+          this.model.notify();
+        });
+
+        this.view.modeButtons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            clearTimeout(this.aiTimer);
+            this.isProcessing = false;
+            this.view.modeButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.model.gameMode = btn.dataset.mode;
+            this.model.resetBoard();
+            this.sound.playReset();
+            this.model.notify();
+          });
+        });
+
+        this.view.btnSoundToggle.addEventListener('click', () => {
+          this.sound.enabled = !this.sound.enabled;
+          this.view.btnSoundToggle.textContent = this.sound.enabled ? 'SFX: ON' : 'SFX: OFF';
+          this.view.btnSoundToggle.classList.toggle('active', this.sound.enabled);
+          this.view.btnSoundToggle.setAttribute('aria-pressed', String(this.sound.enabled));
+          if (this.sound.enabled) this.sound.playReset();
+        });
+
+        this.view.btnTelemetryToggle.addEventListener('click', () => {
+          const isVisible = this.view.telemetryPanel.classList.toggle('visible');
+          this.view.btnTelemetryToggle.classList.toggle('active', isVisible);
+          this.view.btnTelemetryToggle.setAttribute('aria-pressed', String(isVisible));
+        });
+      }
+
+      handleMove(index, isAIMove = false) {
+        if (this.isProcessing || this.model.gameStatus !== 'active') return;
+        if (!isAIMove && this.model.gameMode !== 'pvp' && this.model.currentPlayer === 'O') return;
+
+        // TC-02 Verification: Reject overwrite on occupied cell & preserve turn invariance
+        if (this.model.boardState[index] !== null) {
+          this.sound.playInvalid();
+          this.view.triggerInvalidWarning(index, this.model.currentPlayer);
+          return;
+        }
+
+        const t0 = performance.now();
+        this.isProcessing = true;
+
+        this.model.boardState[index] = this.model.currentPlayer;
+        this.model.moveCount += 1;
+
+        const evalResult = this.checkWinCondition(this.model.boardState);
+
+        if (evalResult.status === 'won') {
+          this.model.gameStatus = 'won';
+          this.model.winningCombo = evalResult.combo;
+          this.model.winningVectorIndex = evalResult.vectorIndex;
+          if (this.model.currentPlayer === 'X') {
+            this.model.scores.player1 += 1;
+          } else {
+            this.model.scores.player2 += 1;
+          }
+          this.sound.playWin();
+        } else if (evalResult.status === 'draw') {
+          this.model.gameStatus = 'draw';
+          this.model.scores.draws += 1;
+          this.sound.playDraw();
+        } else {
+          this.sound.playMove(this.model.currentPlayer);
+          this.model.currentPlayer = this.model.currentPlayer === 'X' ? 'O' : 'X';
+        }
+
+        const elapsed = performance.now() - t0;
+        this.model.lastLatencyMs = Math.max(0.05, Number(elapsed.toFixed(2)));
+        this.isProcessing = false;
+        this.model.notify();
+
+        // Dispatch AI turn if active and engine mode is AI
+        if (
+          this.model.gameStatus === 'active' &&
+          this.model.gameMode !== 'pvp' &&
+          this.model.currentPlayer === 'O'
+        ) {
+          this.aiTimer = setTimeout(() => {
+            const move =
+              this.model.gameMode === 'ai-minimax'
+                ? this.getBestMinimaxMove([...this.model.boardState])
+                : this.getCasualMove([...this.model.boardState]);
+            if (move !== null) {
+              this.handleMove(move, true);
+            }
+          }, 280);
+        }
+      }
+
+      checkWinCondition(board) {
+        for (let i = 0; i < this.WIN_VECTORS.length; i++) {
+          const [a, b, c] = this.WIN_VECTORS[i];
+          if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+            return { status: 'won', winner: board[a], combo: [a, b, c], vectorIndex: i };
+          }
+        }
+        if (board.every(cell => cell !== null)) {
+          return { status: 'draw' };
+        }
+        return { status: 'active' };
+      }
+
+      getCasualMove(board) {
+        const empty = board.map((v, i) => (v === null ? i : null)).filter(v => v !== null);
+        return empty.length ? empty[Math.floor(Math.random() * empty.length)] : null;
+      }
+
+      getBestMinimaxMove(board) {
+        let bestScore = -Infinity;
+        let bestMove = null;
+        for (let i = 0; i < 9; i++) {
+          if (board[i] === null) {
+            board[i] = 'O';
+            const score = this.minimax(board, 0, false);
+            board[i] = null;
+            if (score > bestScore) {
+              bestScore = score;
+              bestMove = i;
+            }
+          }
+        }
+        return bestMove;
+      }
+
+      minimax(board, depth, isMax) {
+        const res = this.checkWinCondition(board);
+        if (res.status === 'won') {
+          return res.winner === 'O' ? 10 - depth : depth - 10;
+        }
+        if (res.status === 'draw') {
+          return 0;
+        }
+
+        let best = isMax ? -Infinity : Infinity;
+        for (let i = 0; i < 9; i++) {
+          if (board[i] === null) {
+            board[i] = isMax ? 'O' : 'X';
+            const val = this.minimax(board, depth + 1, !isMax);
+            board[i] = null;
+            best = isMax ? Math.max(best, val) : Math.min(best, val);
+          }
+        }
+        return best;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      new GameController(new GameModel(), new GameView(), new SoundSynthesizer());
+    });
+  </script>
+</body>
+</html>
